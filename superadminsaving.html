@@ -36,7 +36,6 @@
   th{background:#f8fafc;font-weight:600;position:sticky;top:0;z-index:1}
   tr:hover{background:#f1f5f9}
   th,td{white-space:nowrap}
-  td.c-note{white-space:normal;max-width:5.5em;font-size:.85em;word-break:break-word}
   .acts{display:flex;gap:.35em}
   table .btn-sm{padding:.3em .6em;font-size:1em;min-height:0;line-height:1.3}
   .pick-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
@@ -167,8 +166,7 @@
               <th class="num">ถอน</th>
               <th class="num">โอน</th>
               <th class="num">คงเหลือ</th>
-              <th class="c-by">ผู้รับ<br>ฝาก</th>
-              <th class="c-note">หมายเหตุ</th>
+              <th class="c-by">ผู้ฝาก</th>
               <th>จัดการ</th>
             </tr>
           </thead>
@@ -420,7 +418,7 @@ function renderTransactions(){
   const tbody=$('txBody');
   tbody.innerHTML='';
   if(!txCache.length){
-    tbody.innerHTML='<tr><td class="empty" colspan="9" style="text-align:center;padding:20px">ยังไม่มีรายการ</td></tr>';
+    tbody.innerHTML='<tr><td class="empty" colspan="8" style="text-align:center;padding:20px">ยังไม่มีรายการ</td></tr>';
     $('txHint').textContent='';
     fitTable();
     return;
@@ -439,7 +437,6 @@ function renderTransactions(){
       '<td class="num" style="color:#d97706">'+(tx.transfer?fmt(tx.transfer):'-')+'</td>'+
       '<td class="num"><b>'+fmt(tx.balance)+'</b></td>'+
       '<td class="c-by">'+esc(firstName(tx.by))+'</td>'+
-      '<td class="c-note">'+esc(tx.note||'')+'</td>'+
       '<td style="white-space:nowrap">'+(tx.pending?'⏳':
         '<div class="acts"><button class="btn-blue btn-sm" aria-label="แก้ไข" onclick="editTx('+Number(tx.rowIndex)+')"><span class="t">แก้ไข</span><span class="i">✏️</span></button> '+
         '<button class="btn-red btn-sm" aria-label="ลบ" onclick="deleteTx('+Number(tx.rowIndex)+')"><span class="t">ลบ</span><span class="i">🗑️</span></button></div>')+
