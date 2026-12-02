@@ -108,7 +108,7 @@
     flex-direction: column;
   }
   .form-col-money {
-    display: contents; /* ให้ 3 ช่องย่อยรวมอยู่ใน Grid เดียวกันกับวันที่ */
+    display: contents; 
   }
   .form-col-money > div {
     display: flex;
@@ -123,14 +123,17 @@
     justify-content: center;
     align-items: flex-end;
     margin-top: 10px;
-    min-height: 180px; /* เพิ่มพื้นที่ให้หมูโชว์เต็มตัว */
+    min-height: 180px; 
     padding-bottom: 10px;
   }
-  .piggy-svg {
-    height: 160px;
-    width: auto;
-  }
   
+  .scene-svg {
+    width: 100%;
+    max-width: 500px;
+    height: 160px;
+  }
+
+  /* Animations */
   @keyframes float {
     0% { transform: translateY(0px); }
     50% { transform: translateY(-6px); }
@@ -146,6 +149,27 @@
     0%, 100% { opacity: 0.2; transform: scale(0.8); }
     50% { opacity: 1; transform: scale(1.2); }
   }
+  
+  @keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+  
+  @keyframes growBar {
+    0%, 100% { transform: scaleY(0.8); }
+    50% { transform: scaleY(1.1); }
+  }
+  
+  @keyframes bounceArrow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  
+  @keyframes pulseCoin {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+  }
+
   .float-group { animation: float 3s ease-in-out infinite; }
   .coin { animation: dropCoin 2s linear infinite; }
   .coin:nth-child(2) { animation-delay: 1s; }
@@ -153,7 +177,15 @@
   .star:nth-child(2) { animation-delay: 0.5s; }
   .star:nth-child(3) { animation-delay: 1s; }
   
-  /* --- ปรับแต่งหน้าจอมือถือ (เหมือนเดิมเป๊ะๆ) --- */
+  .tree-group { animation: sway 4s ease-in-out infinite; transform-origin: 50px 120px; }
+  .coin-pulse { animation: pulseCoin 2s ease-in-out infinite; transform-origin: center; }
+  .bar { animation: growBar 2s ease-in-out infinite alternate; transform-origin: bottom; }
+  .bar1 { animation-delay: 0s; }
+  .bar2 { animation-delay: 0.3s; }
+  .bar3 { animation-delay: 0.6s; }
+  .arrow-anim { animation: bounceArrow 1.5s ease-in-out infinite; }
+  
+  /* --- ปรับแต่งหน้าจอมือถือ --- */
   @media (max-width:700px){
     html, body {
       height: 100%;
@@ -221,7 +253,6 @@
     
     .pick-row{grid-template-columns:1fr;gap:4px}
     
-    /* คืนค่าฟอร์มให้เป็นแบบ stacked ตามเดิมในมือถือ */
     .form-group-row {
       display: block;
       margin-bottom: 4px;
@@ -269,7 +300,6 @@
     .btn-sm .t{display:none}
     .btn-sm .i{display:inline}
 
-    /* คืนค่าอนิเมชันในมือถือ */
     #cuteArt {
       display: flex;
       justify-content: center;
@@ -281,9 +311,10 @@
       padding-bottom: 0;
       opacity: 0.9;
     }
-    .piggy-svg {
+    
+    .scene-svg {
       height: 100%;
-      max-height: 150px;
+      max-height: 110px; /* ปรับให้เล็กลงพอดีกับมือถือ */
       width: auto;
     }
   }
@@ -325,7 +356,6 @@
       <div id="formBox" class="form-box">
         <h3 id="formTitle">➕ เพิ่มรายการใหม่</h3>
         
-        <!-- ฟอร์มที่ถูกรวมเป็นแถวเดียวสำหรับหน้าจอคอม -->
         <div class="form-group-row">
           <div class="form-col-date">
             <label class="lbl" for="addDate">วันที่</label>
@@ -372,36 +402,74 @@
         </table>
       </div>
 
-      <!-- รูปการ์ตูนน่ารักๆ ด้านล่าง -->
+      <!-- ฉากการออมทรัพย์: ต้นไม้เงิน - หมู - กราฟ -->
       <div id="cuteArt">
-        <svg class="piggy-svg float-group" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="100" cy="140" rx="50" ry="10" fill="rgba(16, 185, 129, 0.15)"/>
-          <g class="coin">
-            <circle cx="105" cy="20" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
-            <text x="105" y="24" font-size="10" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text>
+        <svg class="scene-svg" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+          
+          <!-- 🌳 ต้นไม้เงิน (ซ้าย) -->
+          <g class="tree-group">
+            <!-- ลำต้น -->
+            <path d="M45 120 C40 90 45 70 50 70 C55 70 60 90 55 120 Z" fill="#854d0e"/>
+            <!-- ใบไม้ -->
+            <circle cx="50" cy="60" r="28" fill="#10b981"/>
+            <circle cx="28" cy="78" r="20" fill="#34d399"/>
+            <circle cx="72" cy="78" r="20" fill="#059669"/>
+            <!-- ผลเป็นเหรียญ -->
+            <g class="coin-pulse"><circle cx="35" cy="60" r="7" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/><text x="35" y="63" font-size="7" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text></g>
+            <g class="coin-pulse" style="animation-delay: 0.5s;"><circle cx="65" cy="55" r="7" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/><text x="65" y="58" font-size="7" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text></g>
+            <g class="coin-pulse" style="animation-delay: 1s;"><circle cx="50" cy="82" r="7" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/><text x="50" y="85" font-size="7" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text></g>
           </g>
-          <g class="coin" style="animation-delay: 1s;">
-            <circle cx="95" cy="10" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
-            <text x="95" y="14" font-size="10" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text>
+
+          <!-- 🐷 กระปุกออมสิน (กลาง) -->
+          <g class="float-group" transform="translate(100, 5)">
+            <ellipse cx="100" cy="140" rx="50" ry="10" fill="rgba(16, 185, 129, 0.15)"/>
+            <!-- เหรียญที่ตกลงมา -->
+            <g class="coin">
+              <circle cx="105" cy="20" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+              <text x="105" y="24" font-size="10" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text>
+            </g>
+            <g class="coin" style="animation-delay: 1s;">
+              <circle cx="95" cy="10" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+              <text x="95" y="14" font-size="10" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text>
+            </g>
+            <!-- ตัวหมู -->
+            <g transform="translate(0, 10)">
+              <path d="M 60 70 Q 50 40 70 50 Q 80 60 80 70 Z" fill="#f472b6"/>
+              <path d="M 140 70 Q 150 40 130 50 Q 120 60 120 70 Z" fill="#f472b6"/>
+              <rect x="60" y="120" width="15" height="20" rx="6" fill="#f472b6"/>
+              <rect x="125" y="120" width="15" height="20" rx="6" fill="#f472b6"/>
+              <ellipse cx="100" cy="95" rx="55" ry="45" fill="#fbcfe8"/>
+              <ellipse cx="100" cy="105" rx="18" ry="12" fill="#f472b6"/>
+              <ellipse cx="95" cy="105" rx="3" ry="5" fill="#be185d"/>
+              <ellipse cx="105" cy="105" rx="3" ry="5" fill="#be185d"/>
+              <circle cx="80" cy="85" r="4" fill="#1e293b"/>
+              <circle cx="120" cy="85" r="4" fill="#1e293b"/>
+              <circle cx="70" cy="95" r="6" fill="#f472b6" opacity="0.6"/>
+              <circle cx="130" cy="95" r="6" fill="#f472b6" opacity="0.6"/>
+              <rect x="85" y="55" width="30" height="6" rx="3" fill="#be185d"/>
+            </g>
+            <path class="star" d="M 40 60 L 45 50 L 50 60 L 40 60 Z" fill="#fbbf24"/>
+            <path class="star" style="animation-delay: 0.5s;" d="M 150 40 L 155 30 L 160 40 L 150 40 Z" fill="#fbbf24"/>
+            <path class="star" style="animation-delay: 1s;" d="M 160 90 L 165 85 L 170 90 L 160 90 Z" fill="#fbbf24"/>
           </g>
-          <g transform="translate(0, 10)">
-            <path d="M 60 70 Q 50 40 70 50 Q 80 60 80 70 Z" fill="#f472b6"/>
-            <path d="M 140 70 Q 150 40 130 50 Q 120 60 120 70 Z" fill="#f472b6"/>
-            <rect x="60" y="120" width="15" height="20" rx="6" fill="#f472b6"/>
-            <rect x="125" y="120" width="15" height="20" rx="6" fill="#f472b6"/>
-            <ellipse cx="100" cy="95" rx="55" ry="45" fill="#fbcfe8"/>
-            <ellipse cx="100" cy="105" rx="18" ry="12" fill="#f472b6"/>
-            <ellipse cx="95" cy="105" rx="3" ry="5" fill="#be185d"/>
-            <ellipse cx="105" cy="105" rx="3" ry="5" fill="#be185d"/>
-            <circle cx="80" cy="85" r="4" fill="#1e293b"/>
-            <circle cx="120" cy="85" r="4" fill="#1e293b"/>
-            <circle cx="70" cy="95" r="6" fill="#f472b6" opacity="0.6"/>
-            <circle cx="130" cy="95" r="6" fill="#f472b6" opacity="0.6"/>
-            <rect x="85" y="55" width="30" height="6" rx="3" fill="#be185d"/>
+
+          <!-- 📈 กราฟหุ้นขาขึ้น (ขวา) -->
+          <g>
+            <!-- แกนกราฟ -->
+            <path d="M 290 130 L 380 130" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 290 130 L 290 60" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            
+            <!-- แท่งกราฟ -->
+            <rect x="300" y="100" width="14" height="30" rx="4" fill="#bfdbfe" class="bar bar1"/>
+            <rect x="325" y="80" width="14" height="50" rx="4" fill="#60a5fa" class="bar bar2"/>
+            <rect x="350" y="50" width="14" height="80" rx="4" fill="#3b82f6" class="bar bar3"/>
+            
+            <!-- ลูกศรวิ่งขึ้น -->
+            <g class="arrow-anim">
+              <path d="M 305 90 Q 330 60 355 40" stroke="#ef4444" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <polygon points="355,40 338,40 345,52" fill="#ef4444"/>
+            </g>
           </g>
-          <path class="star" d="M 40 60 L 45 50 L 50 60 L 40 60 Z" fill="#fbbf24"/>
-          <path class="star" style="animation-delay: 0.5s;" d="M 150 40 L 155 30 L 160 40 L 150 40 Z" fill="#fbbf24"/>
-          <path class="star" style="animation-delay: 1s;" d="M 160 90 L 165 85 L 170 90 L 160 90 Z" fill="#fbbf24"/>
         </svg>
       </div>
     </div>
