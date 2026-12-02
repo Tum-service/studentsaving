@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Super Admin - จัดการออมทรัพย์</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -56,17 +56,55 @@
   input,select{min-width:0;max-width:100%}
   .form-group>div,.pick-row>div{min-width:0}
   
-  /* --- ปรับแต่งหน้าจอมือถือให้กระชับและไม่ตกขอบ + ล็อคหน้าจอ --- */
+  /* --- ปรับแต่งหน้าจอมือถือให้ล็อคหน้าจอและ Scroll เฉพาะตาราง --- */
   @media (max-width:700px){
-    html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-    body{position:fixed;inset:0;width:100%;overflow-x:hidden}
-    .container{max-width:none;height:100%;display:flex;flex-direction:column;padding:4px;overflow:hidden}
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden; /* ล็อคไม่ให้หน้าจอหลักเลื่อน */
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      overscroll-behavior: none;
+    }
+    .container {
+      max-width: none;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 4px;
+      overflow: hidden;
+    }
     .login-box{margin:auto;max-height:100%;overflow-y:auto}
-    #adminView{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-    .header{flex-wrap:wrap;gap:6px;margin-bottom:8px;flex-shrink:0}
-    .card{flex-shrink:0;padding:8px;border-radius:8px;margin-bottom:8px}
-    #txSection{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0}
-    #txSection>div:first-child{flex-shrink:0}
+    
+    #adminView {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .header {
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .card {
+      flex-shrink: 0;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    #txSection {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+    #txSection > div:first-child { flex-shrink: 0; }
     h1{font-size:1rem;margin-bottom:6px}
     h2{font-size:0.9rem;margin-bottom:6px}
     h3{font-size:0.9rem;margin-bottom:4px}
@@ -85,7 +123,15 @@
     #saveBtn{flex:1;width:100%;margin-top:2px}
     
     /* ตาราง: ให้พื้นที่เหลือและ scroll ได้ */
-    .table-wrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;max-height:none !important;border:none}
+    .table-wrap{
+      flex:1;
+      min-height:0;
+      overflow-y:auto;
+      overflow-x:hidden;
+      -webkit-overflow-scrolling:touch;
+      max-height:none !important;
+      border:none;
+    }
     table{table-layout:fixed;width:100%;font-size:11px}
     th,td{padding:4px 2px;white-space:normal;text-align:center;word-break:break-word}
     
@@ -212,7 +258,7 @@
 <script>
 const MASTER_API = 'https://script.google.com/macros/s/AKfycbwUEz0s2i9SQQ6hWVUpg0mIr8Oq-4ckJxhYR_vuy5sVwG6tyBMiMsQhu2ki03F3ceF3/exec';
 function isMobile(){return window.matchMedia('(max-width:700px)').matches;}
-function visRows(){return 3;} // แสดง 3 รายการล่าสุด
+function visRows(){return 3;} // สำหรับ Desktop
 const UNASSIGNED = '__unassigned__';
 
 let adminPassword = '';
@@ -380,6 +426,7 @@ function onStudentChange(){
     return;
   }
   currentTabName=tab;
+  delete $('tableWrap').dataset.scrolled; // Reset การเลื่อนเมื่อเปลี่ยนคน
   txCache=clone(txStore[tab]);                    
   $('txSection').classList.remove('hidden');
   $('txTitle').textContent='รายการเดินบัญชี: '+tab;
@@ -449,8 +496,11 @@ function getCurrentStudentName() {
 function renderTransactions(){
   const tbody=$('txBody');
   const wrap=$('tableWrap');
-  // จำว่าผู้ใช้อยู่ล่างสุดหรือไม่ (เพื่อไม่ให้เด้งขึ้นบนเมื่อมีข้อมูลใหม่)
-  const atBottom = !wrap.offsetParent || (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 40);
+  const mob=isMobile();
+  
+  // ตรวจสอบว่าก่อนหน้านี้ผู้ใช้เลื่อนอยู่ที่ด้านล่างสุดหรือไม่
+  const wasAtBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 50);
+  
   tbody.innerHTML='';
   if(!txCache.length){
     tbody.innerHTML='<tr><td class="empty" colspan="8" style="text-align:center;padding:20px">ยังไม่มีรายการ</td></tr>';
@@ -458,10 +508,8 @@ function renderTransactions(){
     fitTable();
     return;
   }
-  const mob=isMobile();
-  // แสดงทั้งหมด แล้วให้ scroll ดูย้อนหลัง (ทั้ง desktop และ mobile)
-  const list=txCache;
   
+  const list=txCache; // แสดงข้อมูลทั้งหมด
   const studentName = getCurrentStudentName(); 
 
   list.forEach(function(tx){
@@ -482,30 +530,23 @@ function renderTransactions(){
     tbody.appendChild(tr);
   });
   
-  // ข้อความแจ้งเตือน
-  if (mob) {
-    $('txHint').textContent = 'แสดงทั้งหมด '+txCache.length+' รายการ · เลื่อนขึ้นเพื่อดูรายการก่อนหน้า';
-  } else {
-    $('txHint').textContent = txCache.length>visRows() 
-        ? 'แสดง '+visRows()+' รายการล่าสุด (ทั้งหมด '+txCache.length+' รายการ) · เลื่อนขึ้นเพื่อดูรายการก่อนหน้า'
-        : 'ทั้งหมด '+txCache.length+' รายการ';
-  }
+  $('txHint').textContent = 'แสดงทั้งหมด ' + txCache.length + ' รายการ · เลื่อนขึ้นเพื่อดูรายการก่อนหน้า';
   
   fitTable();
-
-  // เลื่อนไปล่างสุดอัตโนมัติ (แสดง 3 รายการล่าสุดเป็นค่าเริ่มต้น)
-  if (atBottom) {
-    requestAnimationFrame(function(){
-      const w=$('tableWrap');
-      w.scrollTop = w.scrollHeight;
-    });
+  
+  // สำหรับมือถือ: เลื่อนลงล่างสุดอัตโนมัติเพื่อให้เห็น 3 รายการล่าสุด (ทำครั้งแรก หรือเมื่ออยู่ล่างสุดแล้ว)
+  if (mob && (!wrap.dataset.scrolled || wasAtBottom)) {
+    setTimeout(function(){
+      wrap.scrollTop = wrap.scrollHeight;
+      wrap.dataset.scrolled = 'true';
+    }, 10);
   }
 }
 
 function fitScale(){
   const wrap=$('tableWrap'),tbl=wrap.querySelector('table');
   if(!wrap.offsetParent)return;
-  if(isMobile()) return; // มือถือใช้ CSS table-layout fixed แทน
+  if(isMobile()) return; 
   tbl.style.fontSize='16px';tbl.style.width='auto';
   const nat=tbl.offsetWidth,avail=wrap.clientWidth;
   tbl.style.width='';
