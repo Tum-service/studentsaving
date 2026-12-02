@@ -50,8 +50,6 @@
   .status-err{background:#fee2e2;color:#991b1b}
   .status-info{background:#e0f2fe;color:#075985}
   html{-webkit-text-size-adjust:100%}
-  .only-m{display:none}
-  .d-short{display:none}
   .btn-sm .i{display:none}
   input,select{min-width:0;max-width:100%}
   .form-group>div,.pick-row>div{min-width:0}
@@ -85,17 +83,17 @@
       overflow: hidden;
     }
     .header {
-      flex-wrap: wrap;
-      gap: 6px;
+      justify-content: center;
       margin-bottom: 8px;
       flex-shrink: 0;
     }
-    .card {
+    #adminView > .card {
       flex-shrink: 0;
       padding: 8px;
       border-radius: 8px;
       margin-bottom: 8px;
     }
+    
     #txSection {
       flex: 1;
       min-height: 0;
@@ -103,10 +101,24 @@
       flex-direction: column;
       overflow: hidden;
       margin-bottom: 0;
+      padding: 8px;
     }
-    #txSection > div:first-child { flex-shrink: 0; }
-    h1{font-size:1rem;margin-bottom:6px}
-    h2{font-size:0.9rem;margin-bottom:6px}
+    #txSection > div:first-child { 
+      flex-shrink: 0; 
+      margin-bottom: 4px;
+    }
+    #formBox {
+      flex-shrink: 0;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    #txHint {
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+    }
+    h1{font-size:1rem;margin-bottom:0}
+    h2{font-size:0.9rem;margin-bottom:0}
     h3{font-size:0.9rem;margin-bottom:4px}
     
     input,select,textarea{font-size:14px;min-height:32px;padding:4px 8px;margin-bottom:4px}
@@ -116,7 +128,6 @@
     .pick-row{grid-template-columns:1fr;gap:4px}
     .pick-row button{width:100%;margin-bottom:0!important}
     
-    .form-box{padding:8px;margin-bottom:8px;flex-shrink:0}
     .form-group{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:4px;margin-bottom:4px}
     .form-group>div:nth-child(1),.form-group>div:nth-child(5),.form-group>div:nth-child(6){grid-column:1/-1}
     label.lbl{font-size:.7rem;margin-bottom:2px}
@@ -124,13 +135,14 @@
     
     /* ตาราง: ให้พื้นที่เหลือและ scroll ได้ */
     .table-wrap{
-      flex:1;
-      min-height:0;
-      overflow-y:auto;
-      overflow-x:hidden;
-      -webkit-overflow-scrolling:touch;
-      max-height:none !important;
-      border:none;
+      flex: 1;
+      min-height: 140px; /* การันตีว่าตารางมีพื้นที่แสดงผลเสมอ */
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      max-height: none !important;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
     }
     table{table-layout:fixed;width:100%;font-size:11px}
     th,td{padding:4px 2px;white-space:normal;text-align:center;word-break:break-word}
@@ -151,9 +163,6 @@
     /* ซ่อนตัวหนังสือในปุ่ม เหลือแค่ไอคอน */
     .btn-sm .t{display:none}
     .btn-sm .i{display:inline}
-    
-    #txHint{flex-shrink:0;font-size:0.75rem;margin-bottom:4px}
-    .hint{font-size:0.75rem;margin-bottom:4px}
   }
 </style>
 </head>
@@ -169,7 +178,7 @@
   <div id="adminView" class="hidden">
     <div class="header">
       <h1>📊 ระบบจัดการออมทรัพย์ (Super Admin)</h1>
-      <button class="btn-red" onclick="logout()">ออกจากระบบ</button>
+      <!-- เอา Logout ออกแล้ว -->
     </div>
 
     <div class="card">
@@ -190,12 +199,9 @@
     </div>
 
     <div id="txSection" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px;flex-wrap:wrap">
-        <h2 id="txTitle" style="margin-bottom:0">รายการเดินบัญชี</h2>
-        <div>
-          <span id="liveStamp" class="hint" style="margin-right:4px"></span>
-          <button class="btn-gray" style="padding:4px 8px" onclick="loadTransactions()">🔄 โหลดใหม่</button>
-        </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 id="txTitle">รายการเดินบัญชี</h2>
+        <!-- เอา v7 และปุ่มโหลดใหม่ออกแล้ว -->
       </div>
 
       <div id="formBox" class="form-box">
@@ -473,7 +479,7 @@ async function loadTransactions(silent){
     const rows=data.data||[];
     const changed=JSON.stringify(rows)!==JSON.stringify(txStore[tabName]);
     txStore[tabName]=rows;
-    $('liveStamp').textContent='v7 · อัปเดต '+new Date().toLocaleTimeString('th-TH');
+    // ลบส่วนอัปเดต liveStamp ออกแล้ว
     if(changed){txCache=clone(rows);renderTransactions();}   
   }catch(e){
     if(!silent&&tabName===currentTabName){
@@ -498,7 +504,6 @@ function renderTransactions(){
   const wrap=$('tableWrap');
   const mob=isMobile();
   
-  // ตรวจสอบว่าก่อนหน้านี้ผู้ใช้เลื่อนอยู่ที่ด้านล่างสุดหรือไม่
   const wasAtBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 50);
   
   tbody.innerHTML='';
@@ -509,7 +514,7 @@ function renderTransactions(){
     return;
   }
   
-  const list=txCache; // แสดงข้อมูลทั้งหมด
+  const list=txCache;
   const studentName = getCurrentStudentName(); 
 
   list.forEach(function(tx){
@@ -534,12 +539,14 @@ function renderTransactions(){
   
   fitTable();
   
-  // สำหรับมือถือ: เลื่อนลงล่างสุดอัตโนมัติเพื่อให้เห็น 3 รายการล่าสุด (ทำครั้งแรก หรือเมื่ออยู่ล่างสุดแล้ว)
   if (mob && (!wrap.dataset.scrolled || wasAtBottom)) {
-    setTimeout(function(){
-      wrap.scrollTop = wrap.scrollHeight;
-      wrap.dataset.scrolled = 'true';
-    }, 10);
+    // ใช้ requestAnimationFrame เพื่อรอให้ layout จัดเรียงเสร็จก่อน แล้วจึงเลื่อนลงล่างสุด
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        wrap.scrollTop = wrap.scrollHeight;
+        wrap.dataset.scrolled = 'true';
+      });
+    });
   }
 }
 
