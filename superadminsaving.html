@@ -414,6 +414,14 @@ async function loadTransactions(silent){
   }
 }
 
+function getCurrentStudentName() {
+  const key = $('receiverSelect').value;
+  if (!key) return '';
+  const list = studentsOf(key);
+  const student = list.find(function(s){ return s.tabName === currentTabName; });
+  return student ? student.fullName : currentTabName;
+}
+
 function renderTransactions(){
   const tbody=$('txBody');
   tbody.innerHTML='';
@@ -426,6 +434,8 @@ function renderTransactions(){
   const mob=isMobile();
   const list=mob?txCache.slice(-shownMax):txCache;
   const more=mob?txCache.length-list.length:0;
+  const studentName = getCurrentStudentName(); // ดึงชื่อผู้ฝาก (นักเรียน) ปัจจุบัน
+
   list.forEach(function(tx){
     const tr=document.createElement('tr');
     if(tx.pending)tr.style.opacity='.55';
@@ -436,7 +446,7 @@ function renderTransactions(){
       '<td class="num" style="color:#dc2626">'+(tx.withdraw?fmt(tx.withdraw):'-')+'</td>'+
       '<td class="num" style="color:#d97706">'+(tx.transfer?fmt(tx.transfer):'-')+'</td>'+
       '<td class="num"><b>'+fmt(tx.balance)+'</b></td>'+
-      '<td class="c-by">'+esc(firstName(tx.by))+'</td>'+
+      '<td class="c-by">'+esc(firstName(studentName))+'</td>'+
       '<td style="white-space:nowrap">'+(tx.pending?'⏳':
         '<div class="acts"><button class="btn-blue btn-sm" aria-label="แก้ไข" onclick="editTx('+Number(tx.rowIndex)+')"><span class="t">แก้ไข</span><span class="i">✏️</span></button> '+
         '<button class="btn-red btn-sm" aria-label="ลบ" onclick="deleteTx('+Number(tx.rowIndex)+')"><span class="t">ลบ</span><span class="i">🗑️</span></button></div>')+
