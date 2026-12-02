@@ -55,27 +55,37 @@
   .btn-sm .i{display:none}
   input,select{min-width:0;max-width:100%}
   .form-group>div,.pick-row>div{min-width:0}
+  
+  /* --- ปรับแต่งหน้าจอมือถือให้กระชับที่สุด --- */
   @media (max-width:700px){
     body{overflow-x:hidden}
-    .container{padding:10px}
-    .card{padding:14px;border-radius:10px}
+    .container{padding:8px}
+    .card{padding:10px;border-radius:10px;margin-bottom:10px}
     .login-box{margin:40px auto}
-    h1{font-size:1.1rem}
-    .header{flex-wrap:wrap;gap:8px}
-    input,select,textarea{font-size:16px;min-height:44px}
+    h1{font-size:1.1rem;margin-bottom:8px}
+    h2{font-size:1rem;margin-bottom:8px}
+    h3{font-size:0.95rem;margin-bottom:6px}
+    .header{flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    
+    input,select,textarea{font-size:15px;min-height:36px;padding:6px 10px;margin-bottom:6px}
     input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
-    button{min-height:44px}
-    .pick-row{grid-template-columns:1fr}
+    button{min-height:36px;padding:6px 12px;font-size:0.9rem}
+    
+    .pick-row{grid-template-columns:1fr;gap:6px}
     .pick-row button{width:100%;margin-bottom:0!important}
-    .form-box{padding:12px}
-    .form-group{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px}
+    
+    .form-box{padding:10px;margin-bottom:10px}
+    .form-group{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;margin-bottom:6px}
     .form-group>div:nth-child(1),.form-group>div:nth-child(5),.form-group>div:nth-child(6){grid-column:1/-1}
-    label.lbl{font-size:.75rem}
-    #saveBtn{flex:1}
-    /* ตารางบนมือถือ: หน้าตาเหมือนจอใหญ่ ย่อทั้งตารางให้พอดีจอ (คำนวณใน fitScale) */
-    .table-wrap{overflow-x:hidden}
-    th,td{padding:.55em .38em}
-    .btn-sm{min-height:0}
+    label.lbl{font-size:.75rem;margin-bottom:2px}
+    #saveBtn{flex:1;width:100%;margin-top:4px}
+    
+    /* ปิดการจำกัดความสูงของตาราง เพื่อให้แสดง 3 แถวพอดีโดยไม่ต้องเลื่อน */
+    .table-wrap{overflow-x:hidden;max-height:none !important;border:none}
+    table{font-size:0.85rem}
+    th,td{padding:6px 4px}
+    .btn-sm{min-height:24px;padding:4px 8px}
+    .hint{font-size:0.75rem;margin-bottom:6px}
   }
 </style>
 </head>
@@ -106,17 +116,17 @@
           <select id="studentSelect" onchange="onStudentChange()" disabled></select>
         </div>
         <div>
-          <button id="syncBtn" class="btn-green" style="margin-bottom:10px" onclick="syncTabs()">🔄 Sync สร้างโฟลเดอร์/ไฟล์ใหม่</button>
+          <button id="syncBtn" class="btn-green" style="margin-bottom:6px" onclick="syncTabs()">🔄 Sync สร้างโฟลเดอร์/ไฟล์ใหม่</button>
         </div>
       </div>
     </div>
 
     <div id="txSection" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap">
         <h2 id="txTitle" style="margin-bottom:0">รายการเดินบัญชี</h2>
         <div>
           <span id="liveStamp" class="hint" style="margin-right:8px"></span>
-          <button class="btn-gray" style="margin-right:8px" onclick="loadTransactions()">🔄 โหลดใหม่</button>
+          <button class="btn-gray" style="margin-right:8px; padding:6px 12px" onclick="loadTransactions()">🔄 โหลดใหม่</button>
         </div>
       </div>
 
@@ -152,7 +162,7 @@
           <button id="saveBtn" class="btn-green" onclick="saveTransaction()">บันทึกรายการ</button>
           <button id="cancelEditBtn" class="btn-gray hidden" onclick="resetForm()">ยกเลิกการแก้ไข</button>
         </div>
-        <p id="addStatus" style="margin-top:8px;font-size:0.9rem"></p>
+        <p id="addStatus" style="margin-top:6px;font-size:0.9rem"></p>
       </div>
 
       <p id="txHint" class="hint"></p>
@@ -179,9 +189,11 @@
 
 <script>
 const MASTER_API = 'https://script.google.com/macros/s/AKfycbwUEz0s2i9SQQ6hWVUpg0mIr8Oq-4ckJxhYR_vuy5sVwG6tyBMiMsQhu2ki03F3ceF3/exec';
-function isMobile(){return false;}   // มือถือใช้ตารางเดียวกับจอใหญ่ (ย่อสัดส่วนให้พอดีจอ)
-function visRows(){return 5;}          // คอมพิวเตอร์: โชว์ 5 รายการล่าสุดในกรอบ (มือถือไม่มีกรอบเลื่อนซ้อน)
-let shownMax=10;                       // มือถือ: โชว์กี่รายการล่าสุด กด "ดูรายการก่อนหน้า" เพื่อเพิ่ม
+// ตรวจจริงว่าอยู่บนมือถือหรือไม่
+function isMobile(){return window.matchMedia('(max-width:700px)').matches;}
+// กำหนดให้แสดง 3 รายการเสมอ (ทั้งคอมและมือถือ)
+function visRows(){return 3;}
+let shownMax=3;
 function showMore(){shownMax+=15;renderTransactions();}
 const UNASSIGNED = '__unassigned__';
 
@@ -193,7 +205,7 @@ let editingRow = null;
 let busy = false;
 
 /* ---- ตัวแปรสำหรับระบบบันทึกเร็ว ---- */
-const txStore = {};            // รายการล่าสุดของแต่ละแท็บ (สลับนักเรียนแล้วเห็นทันที)
+const txStore = {};            
 let opQueue = Promise.resolve(), pendingOps = 0;
 function clone(a) { return JSON.parse(JSON.stringify(a || [])); }
 
@@ -212,7 +224,6 @@ function addOpt(sel,value,text){
 function saveLogin(p){try{localStorage.setItem('admin_pass',p);}catch(e){}}
 function clearLogin(){try{localStorage.removeItem('admin_pass');}catch(e){}}
 
-/* ---------- เรียก Master Web App แบบ JSONP (วิธีเดียวกับตอนล็อกอิน) ---------- */
 function api(params,timeoutMs){
   return new Promise(function(resolve,reject){
     const cb='jsonp_cb_'+Date.now()+'_'+Math.floor(Math.random()*1000000);
@@ -260,7 +271,6 @@ function setStatus(text,kind){
   el.appendChild(sp);
 }
 
-/* ---------- Login / Logout ---------- */
 async function login(){
   const pass=$('adminPassword').value;
   if(!pass)return alert('กรุณากรอกรหัสผ่าน');
@@ -297,7 +307,6 @@ function logout(){
   $('loginError').textContent='';
 }
 
-/* ---------- ผู้รับฝาก -> ผู้ฝาก ---------- */
 function populateReceivers(){
   const sel=$('receiverSelect');
   sel.innerHTML='';
@@ -354,8 +363,8 @@ function onStudentChange(){
     return;
   }
   currentTabName=tab;
-  shownMax=10;
-  txCache=clone(txStore[tab]);                    // แสดงจากแคชทันที แล้วค่อยรีเฟรชเบื้องหลัง
+  shownMax=3; // เมื่อเปลี่ยนผู้ฝาก ให้เริ่มแสดง 3 รายการ
+  txCache=clone(txStore[tab]);                    
   $('txSection').classList.remove('hidden');
   $('txTitle').textContent='รายการเดินบัญชี: '+tab;
   resetForm();
@@ -388,22 +397,21 @@ function applyReceivers(d){
   }
 }
 
-/* ---------- โหลด/แสดงรายการ ---------- */
 let loadingNow=false, loadingTab='';
 async function loadTransactions(silent){
   const tabName=currentTabName;
-  if(!tabName||(loadingNow&&loadingTab===tabName))return;   // กันยิงซ้อนของแท็บเดียวกัน
+  if(!tabName||(loadingNow&&loadingTab===tabName))return;   
   loadingNow=true;loadingTab=tabName;
   if(!txStore[tabName])$('txHint').textContent='กำลังโหลดรายการ...';
   try{
     const data=await api({action:'getTransactions',tabName:tabName},90000);
-    if(tabName!==currentTabName||pendingOps)return;   // ระหว่างมีงานค้างในคิว ใช้ผลจากคิวแทน
+    if(tabName!==currentTabName||pendingOps)return;   
     if(!data.ok)throw new Error(data.error||'ไม่ทราบสาเหตุ');
     const rows=data.data||[];
     const changed=JSON.stringify(rows)!==JSON.stringify(txStore[tabName]);
     txStore[tabName]=rows;
     $('liveStamp').textContent='v7 · อัปเดตล่าสุด '+new Date().toLocaleTimeString('th-TH');
-    if(changed){txCache=clone(rows);renderTransactions();}   // เปลี่ยนเมื่อข้อมูลในชีตต่างจากที่แสดงเท่านั้น
+    if(changed){txCache=clone(rows);renderTransactions();}   
   }catch(e){
     if(!silent&&tabName===currentTabName){
       $('txHint').textContent='';
@@ -432,9 +440,10 @@ function renderTransactions(){
     return;
   }
   const mob=isMobile();
+  // ถ้าเป็นมือถือ ให้ตัดเอาเฉพาะ 3 รายการล่าสุด
   const list=mob?txCache.slice(-shownMax):txCache;
-  const more=mob?txCache.length-list.length:0;
-  const studentName = getCurrentStudentName(); // ดึงชื่อผู้ฝาก (นักเรียน) ปัจจุบัน
+  
+  const studentName = getCurrentStudentName(); 
 
   list.forEach(function(tx){
     const tr=document.createElement('tr');
@@ -453,6 +462,7 @@ function renderTransactions(){
       '</td>';
     tbody.appendChild(tr);
   });
+  
   $('txHint').textContent=mob
     ? 'แสดง '+list.length+' รายการล่าสุด (ทั้งหมด '+txCache.length+' รายการ)'
     : (txCache.length>visRows()
@@ -461,8 +471,6 @@ function renderTransactions(){
   fitTable();
 }
 
-/* ให้กล่องตารางสูงพอดี 5 แถวล่าสุด แล้วเลื่อนลงล่างสุดอัตโนมัติ */
-/* ย่อฟอนต์ทั้งตารางให้ครบทุกคอลัมน์พอดีความกว้างจอ (padding/ปุ่มใช้หน่วย em จึงย่อตามกัน) */
 function fitScale(){
   const wrap=$('tableWrap'),tbl=wrap.querySelector('table');
   if(!wrap.offsetParent)return;
@@ -472,12 +480,14 @@ function fitScale(){
   const size=16*avail/nat;
   tbl.style.fontSize=(size>=14.4)?'':Math.max(size,6).toFixed(2)+'px';
 }
+
 function fitTable(){
   fitScale();
   const wrap=$('tableWrap');
   const rows=$('txBody').rows;
   wrap.style.maxHeight='';
-  if(isMobile())return;                 // มือถือ: ไม่ใช้กรอบเลื่อนซ้อน ให้เลื่อนทั้งหน้าตามปกติ
+  // ถ้าเป็นมือถือ ไม่ต้องจำกัดความสูง ให้แสดง 3 แถวตามที่ render ไปแล้ว
+  if(isMobile())return;                 
   const n=visRows();
   if(rows.length<=n||!wrap.offsetParent)return;
   const first=rows[rows.length-n],last=rows[rows.length-1];
@@ -491,15 +501,14 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTable);
 if(window.matchMedia){const mq=window.matchMedia('(max-width:700px)');(mq.addEventListener?mq.addEventListener('change',function(){renderTransactions();}):mq.addListener(function(){renderTransactions();}));}
 function shortDate(d){
   d=String(d||'').trim();
-  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(d);          // 2026-11-16 -> 16/11/26
+  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(d);          
   if(m)return m[3].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[1].slice(2);
-  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);          // 16/11/2026 -> 16/11/26
+  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);          
   if(m)return m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3].slice(2);
   return d;
 }
 function firstName(n){return String(n||'').trim().split(/\s+/)[0]||'';}
 
-/* ---------- ฟอร์ม เพิ่ม/แก้ไข ---------- */
 function resetForm(keepStatus){
   editingRow=null;
   $('addDate').value=todayStr();
@@ -533,9 +542,6 @@ function editTx(rowIndex){
   $('formBox').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
-/* ---------- บันทึกแบบเร็ว: แถวขึ้นทันที แล้วเขียนลงชีตเบื้องหลัง ---------- */
-
-/* คำนวณยอดยกมา/คงเหลือในหน้าเว็บทันที (ให้แถวขึ้นก่อนที่ชีตจะตอบ) */
 function recompute(list,base){
   let bal=Number(base)||0;
   list.forEach(function(t){
@@ -545,7 +551,6 @@ function recompute(list,base){
   });
 }
 
-/* แก้ตารางในหน้าเว็บทันที (optimistic) */
 function applyLocal(kind,row,rowIndex){
   const base=txCache.length?(Number(txCache[0].carry)||0):0;
   if(kind!=='add')txCache=txCache.filter(function(t){return t.rowIndex!==rowIndex;});
@@ -560,7 +565,6 @@ function applyLocal(kind,row,rowIndex){
   renderTransactions();
 }
 
-/* ส่งงานเข้าคิวทีละอัน (ชีตเขียนทีละรายการ ปลอดภัย) แล้วรับรายการจริงกลับมาใน request เดียว */
 function runOp(tab,params,msg){
   let fin=false;
   const end=function(){if(!fin){fin=true;pendingOps--;}};
@@ -579,11 +583,10 @@ function runOp(tab,params,msg){
   }).catch(function(e){
     end();
     setStatus('❌ '+e.message,'err');
-    if(tab===currentTabName)loadTransactions();   // กลับไปใช้ข้อมูลจริงจากชีต
+    if(tab===currentTabName)loadTransactions();   
   });
 }
 
-/* ---- ดึงข้อมูลจากชีตเองเป็นระยะ: แก้/ลบ/เพิ่มในชีตโดยตรงแล้วหน้านี้เปลี่ยนตามภายในไม่กี่วินาที ---- */
 const POLL_MS=8000, RECV_POLL_MS=60000;
 let txPoll=null, rcPoll=null, recvLoading=false;
 function refreshIfIdle(){
@@ -593,7 +596,7 @@ function refreshIfIdle(){
 async function refreshReceivers(){
   if(recvLoading||!adminPassword||busy||document.hidden)return;
   const ae=document.activeElement;
-  if(ae&&(ae.id==='receiverSelect'||ae.id==='studentSelect'))return;   // กำลังเลือกอยู่ ไม่รบกวน
+  if(ae&&(ae.id==='receiverSelect'||ae.id==='studentSelect'))return;   
   recvLoading=true;
   try{
     const data=await api({action:'getReceivers'},90000);
@@ -657,7 +660,7 @@ async function syncTabs(){
   const btn=$('syncBtn');
   const old=btn.textContent;
   btn.disabled=true;
-  btn.textContent='⏳ กำลัง Sync (อาจใช้เวลา 1-2 นาที)...';
+  btn.textContent='⏳ กำลัง Sync...';
   try{
     const json=await api({action:'syncNow'},300000);
     if(!json.ok)throw new Error(json.error||'');
