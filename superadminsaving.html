@@ -82,9 +82,6 @@
   table .btn-sm{padding:.3em .6em;font-size:1em;min-height:0;line-height:1.3}
   
   .pick-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
-  .form-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-  .form-group.money-group{grid-template-columns:1fr 1fr 1fr;}
-  .form-group.full{grid-template-columns:1fr}
   label.lbl{display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;text-align:left;font-weight:600}
   
   .form-box{background:#f8fafc;padding:16px;border-radius:12px;margin-bottom:16px;border:1px solid var(--border-color)}
@@ -97,23 +94,40 @@
   html{-webkit-text-size-adjust:100%}
   .btn-sm .i{display:none}
   input,select{min-width:0;max-width:100%}
-  .form-group>div,.pick-row>div{min-width:0}
+  .pick-row>div{min-width:0}
 
-  /* Animation for Cute Art */
+  /* --- ค่าเริ่มต้นสำหรับหน้าจอคอมพิวเตอร์ (Desktop) --- */
+  .form-group-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .form-col-date {
+    display: flex;
+    flex-direction: column;
+  }
+  .form-col-money {
+    display: contents; /* ให้ 3 ช่องย่อยรวมอยู่ใน Grid เดียวกันกับวันที่ */
+  }
+  .form-col-money > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .form-group-row input {
+    margin-bottom: 0;
+  }
+
   #cuteArt {
     display: flex;
     justify-content: center;
-    align-items: center;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
+    align-items: flex-end;
     margin-top: 10px;
-    opacity: 0.9;
+    min-height: 180px; /* เพิ่มพื้นที่ให้หมูโชว์เต็มตัว */
+    padding-bottom: 10px;
   }
-  
   .piggy-svg {
-    height: 100%;
-    max-height: 150px;
+    height: 160px;
     width: auto;
   }
   
@@ -138,21 +152,8 @@
   .star { animation: sparkle 1.5s ease-in-out infinite; }
   .star:nth-child(2) { animation-delay: 0.5s; }
   .star:nth-child(3) { animation-delay: 1s; }
-
-  /* --- เพิ่มส่วนนี้เพื่อแก้ไขหน้าจอคอมพิวเตอร์ไม่ให้หมูโดนตัด --- */
-  @media (min-width: 701px) {
-    #cuteArt {
-      min-height: 180px; /* ให้พื้นที่ด้านล่างสูงพอสำหรับหมูทั้งตัว */
-      overflow: visible; /* ไม่ตัดขอบ */
-      align-items: flex-end; /* ให้หมูอยู่ติดขอบล่างสวยๆ */
-      padding-bottom: 10px;
-    }
-    .piggy-svg {
-      height: 150px; /* ล็อคความสูงหมูในคอม */
-    }
-  }
   
-  /* --- ปรับแต่งหน้าจอมือถือ (ไม่แก้ไข) --- */
+  /* --- ปรับแต่งหน้าจอมือถือ (เหมือนเดิมเป๊ะๆ) --- */
   @media (max-width:700px){
     html, body {
       height: 100%;
@@ -220,8 +221,23 @@
     
     .pick-row{grid-template-columns:1fr;gap:4px}
     
-    .form-group{grid-template-columns:1fr;gap:4px;margin-bottom:4px}
-    .form-group.money-group{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+    /* คืนค่าฟอร์มให้เป็นแบบ stacked ตามเดิมในมือถือ */
+    .form-group-row {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .form-col-date {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .form-col-money {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 4px;
+    }
+    .form-group-row input {
+      margin-bottom: 4px;
+    }
     label.lbl{font-size:.7rem;margin-bottom:2px}
     #saveBtn{flex:1;width:100%;margin-top:2px}
     
@@ -252,6 +268,24 @@
     
     .btn-sm .t{display:none}
     .btn-sm .i{display:inline}
+
+    /* คืนค่าอนิเมชันในมือถือ */
+    #cuteArt {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      margin-top: 10px;
+      padding-bottom: 0;
+      opacity: 0.9;
+    }
+    .piggy-svg {
+      height: 100%;
+      max-height: 150px;
+      width: auto;
+    }
   }
 </style>
 </head>
@@ -291,24 +325,25 @@
       <div id="formBox" class="form-box">
         <h3 id="formTitle">➕ เพิ่มรายการใหม่</h3>
         
-        <div class="form-group">
-          <div style="grid-column: 1/-1;">
+        <!-- ฟอร์มที่ถูกรวมเป็นแถวเดียวสำหรับหน้าจอคอม -->
+        <div class="form-group-row">
+          <div class="form-col-date">
             <label class="lbl" for="addDate">วันที่</label>
             <input type="date" id="addDate">
           </div>
-        </div>
-        <div class="form-group money-group">
-          <div>
-            <label class="lbl" for="addDeposit">ฝาก (บาท)</label>
-            <input type="number" id="addDeposit" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #10b981; font-weight: bold;">
-          </div>
-          <div>
-            <label class="lbl" for="addWithdraw">ถอน (บาท)</label>
-            <input type="number" id="addWithdraw" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #ef4444; font-weight: bold;">
-          </div>
-          <div>
-            <label class="lbl" for="addTransfer">โอน (บาท)</label>
-            <input type="number" id="addTransfer" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #f59e0b; font-weight: bold;">
+          <div class="form-col-money">
+            <div>
+              <label class="lbl" for="addDeposit">ฝาก (บาท)</label>
+              <input type="number" id="addDeposit" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #10b981; font-weight: bold;">
+            </div>
+            <div>
+              <label class="lbl" for="addWithdraw">ถอน (บาท)</label>
+              <input type="number" id="addWithdraw" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #ef4444; font-weight: bold;">
+            </div>
+            <div>
+              <label class="lbl" for="addTransfer">โอน (บาท)</label>
+              <input type="number" id="addTransfer" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #f59e0b; font-weight: bold;">
+            </div>
           </div>
         </div>
 
@@ -340,10 +375,7 @@
       <!-- รูปการ์ตูนน่ารักๆ ด้านล่าง -->
       <div id="cuteArt">
         <svg class="piggy-svg float-group" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
-          <!-- เงาใต้กระปุก -->
           <ellipse cx="100" cy="140" rx="50" ry="10" fill="rgba(16, 185, 129, 0.15)"/>
-          
-          <!-- เหรียญที่ตกลงมา -->
           <g class="coin">
             <circle cx="105" cy="20" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
             <text x="105" y="24" font-size="10" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text>
@@ -352,32 +384,21 @@
             <circle cx="95" cy="10" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
             <text x="95" y="14" font-size="10" font-family="Arial" font-weight="bold" fill="#d97706" text-anchor="middle">฿</text>
           </g>
-
-          <!-- ตัวกระปุกหมู -->
           <g transform="translate(0, 10)">
-            <!-- หู -->
             <path d="M 60 70 Q 50 40 70 50 Q 80 60 80 70 Z" fill="#f472b6"/>
             <path d="M 140 70 Q 150 40 130 50 Q 120 60 120 70 Z" fill="#f472b6"/>
-            <!-- ขา -->
             <rect x="60" y="120" width="15" height="20" rx="6" fill="#f472b6"/>
             <rect x="125" y="120" width="15" height="20" rx="6" fill="#f472b6"/>
-            <!-- ลำตัว -->
             <ellipse cx="100" cy="95" rx="55" ry="45" fill="#fbcfe8"/>
-            <!-- จมูก -->
             <ellipse cx="100" cy="105" rx="18" ry="12" fill="#f472b6"/>
             <ellipse cx="95" cy="105" rx="3" ry="5" fill="#be185d"/>
             <ellipse cx="105" cy="105" rx="3" ry="5" fill="#be185d"/>
-            <!-- ตา -->
             <circle cx="80" cy="85" r="4" fill="#1e293b"/>
             <circle cx="120" cy="85" r="4" fill="#1e293b"/>
-            <!-- แก้ม -->
             <circle cx="70" cy="95" r="6" fill="#f472b6" opacity="0.6"/>
             <circle cx="130" cy="95" r="6" fill="#f472b6" opacity="0.6"/>
-            <!-- ช่องหยอดเหรียญ -->
             <rect x="85" y="55" width="30" height="6" rx="3" fill="#be185d"/>
           </g>
-
-          <!-- ประกายวิบวับ -->
           <path class="star" d="M 40 60 L 45 50 L 50 60 L 40 60 Z" fill="#fbbf24"/>
           <path class="star" style="animation-delay: 0.5s;" d="M 150 40 L 155 30 L 160 40 L 150 40 Z" fill="#fbbf24"/>
           <path class="star" style="animation-delay: 1s;" d="M 160 90 L 165 85 L 170 90 L 160 90 Z" fill="#fbbf24"/>
