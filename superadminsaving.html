@@ -56,36 +56,53 @@
   input,select{min-width:0;max-width:100%}
   .form-group>div,.pick-row>div{min-width:0}
   
-  /* --- ปรับแต่งหน้าจอมือถือให้กระชับที่สุด --- */
+  /* --- ปรับแต่งหน้าจอมือถือให้กระชับและไม่ตกขอบ --- */
   @media (max-width:700px){
     body{overflow-x:hidden}
-    .container{padding:8px}
-    .card{padding:10px;border-radius:10px;margin-bottom:10px}
+    .container{padding:4px}
+    .card{padding:8px;border-radius:8px;margin-bottom:8px}
     .login-box{margin:40px auto}
-    h1{font-size:1.1rem;margin-bottom:8px}
-    h2{font-size:1rem;margin-bottom:8px}
-    h3{font-size:0.95rem;margin-bottom:6px}
-    .header{flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    h1{font-size:1rem;margin-bottom:6px}
+    h2{font-size:0.9rem;margin-bottom:6px}
+    h3{font-size:0.9rem;margin-bottom:4px}
+    .header{flex-wrap:wrap;gap:6px;margin-bottom:8px}
     
-    input,select,textarea{font-size:15px;min-height:36px;padding:6px 10px;margin-bottom:6px}
+    input,select,textarea{font-size:14px;min-height:32px;padding:4px 8px;margin-bottom:4px}
     input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
-    button{min-height:36px;padding:6px 12px;font-size:0.9rem}
+    button{min-height:32px;padding:4px 10px;font-size:0.85rem}
     
-    .pick-row{grid-template-columns:1fr;gap:6px}
+    .pick-row{grid-template-columns:1fr;gap:4px}
     .pick-row button{width:100%;margin-bottom:0!important}
     
-    .form-box{padding:10px;margin-bottom:10px}
-    .form-group{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;margin-bottom:6px}
+    .form-box{padding:8px;margin-bottom:8px}
+    .form-group{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:4px;margin-bottom:4px}
     .form-group>div:nth-child(1),.form-group>div:nth-child(5),.form-group>div:nth-child(6){grid-column:1/-1}
-    label.lbl{font-size:.75rem;margin-bottom:2px}
-    #saveBtn{flex:1;width:100%;margin-top:4px}
+    label.lbl{font-size:.7rem;margin-bottom:2px}
+    #saveBtn{flex:1;width:100%;margin-top:2px}
     
-    /* ปิดการจำกัดความสูงของตาราง เพื่อให้แสดง 3 แถวพอดีโดยไม่ต้องเลื่อน */
+    /* จัดการตารางบนมือถือ */
     .table-wrap{overflow-x:hidden;max-height:none !important;border:none}
-    table{font-size:0.85rem}
-    th,td{padding:6px 4px}
-    .btn-sm{min-height:24px;padding:4px 8px}
-    .hint{font-size:0.75rem;margin-bottom:6px}
+    table{table-layout:fixed;width:100%;font-size:11px}
+    th,td{padding:4px 2px;white-space:normal;text-align:center;word-break:break-word}
+    
+    /* กำหนดสัดส่วนคอลัมน์ให้พอดีจอ */
+    th:nth-child(1),td:nth-child(1){width:13%} /* วันที่ */
+    th:nth-child(2),td:nth-child(2){width:11%} /* ยอดยกมา */
+    th:nth-child(3),td:nth-child(3){width:9%}  /* ฝาก */
+    th:nth-child(4),td:nth-child(4){width:9%}  /* ถอน */
+    th:nth-child(5),td:nth-child(5){width:9%}  /* โอน */
+    th:nth-child(6),td:nth-child(6){width:13%} /* คงเหลือ */
+    th:nth-child(7),td:nth-child(7){width:16%} /* ผู้ฝาก */
+    th:nth-child(8),td:nth-child(8){width:20%} /* จัดการ */
+    
+    .acts{justify-content:center;gap:2px}
+    .btn-sm{padding:2px 4px;font-size:11px}
+    
+    /* ซ่อนตัวหนังสือในปุ่ม เหลือแค่ไอคอน */
+    .btn-sm .t{display:none}
+    .btn-sm .i{display:inline}
+    
+    .hint{font-size:0.75rem;margin-bottom:4px}
   }
 </style>
 </head>
@@ -116,17 +133,17 @@
           <select id="studentSelect" onchange="onStudentChange()" disabled></select>
         </div>
         <div>
-          <button id="syncBtn" class="btn-green" style="margin-bottom:6px" onclick="syncTabs()">🔄 Sync สร้างโฟลเดอร์/ไฟล์ใหม่</button>
+          <button id="syncBtn" class="btn-green" style="margin-bottom:4px" onclick="syncTabs()">🔄 Sync สร้างโฟลเดอร์/ไฟล์ใหม่</button>
         </div>
       </div>
     </div>
 
     <div id="txSection" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px;flex-wrap:wrap">
         <h2 id="txTitle" style="margin-bottom:0">รายการเดินบัญชี</h2>
         <div>
-          <span id="liveStamp" class="hint" style="margin-right:8px"></span>
-          <button class="btn-gray" style="margin-right:8px; padding:6px 12px" onclick="loadTransactions()">🔄 โหลดใหม่</button>
+          <span id="liveStamp" class="hint" style="margin-right:4px"></span>
+          <button class="btn-gray" style="padding:4px 8px" onclick="loadTransactions()">🔄 โหลดใหม่</button>
         </div>
       </div>
 
@@ -158,14 +175,14 @@
             <input type="text" id="addNote" placeholder="หมายเหตุ">
           </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button id="saveBtn" class="btn-green" onclick="saveTransaction()">บันทึกรายการ</button>
           <button id="cancelEditBtn" class="btn-gray hidden" onclick="resetForm()">ยกเลิกการแก้ไข</button>
         </div>
-        <p id="addStatus" style="margin-top:6px;font-size:0.9rem"></p>
+        <p id="addStatus" style="margin-top:4px;font-size:0.8rem"></p>
       </div>
 
-      <p id="txHint" class="hint"></p>
+      <p id="txHint" class="hint" style="text-align:center"></p>
       <div id="tableWrap" class="table-wrap">
         <table>
           <thead>
@@ -189,10 +206,8 @@
 
 <script>
 const MASTER_API = 'https://script.google.com/macros/s/AKfycbwUEz0s2i9SQQ6hWVUpg0mIr8Oq-4ckJxhYR_vuy5sVwG6tyBMiMsQhu2ki03F3ceF3/exec';
-// ตรวจจริงว่าอยู่บนมือถือหรือไม่
 function isMobile(){return window.matchMedia('(max-width:700px)').matches;}
-// กำหนดให้แสดง 3 รายการเสมอ (ทั้งคอมและมือถือ)
-function visRows(){return 3;}
+function visRows(){return 3;} // แสดง 3 รายการล่าสุด
 let shownMax=3;
 function showMore(){shownMax+=15;renderTransactions();}
 const UNASSIGNED = '__unassigned__';
@@ -204,7 +219,6 @@ let txCache = [];
 let editingRow = null;
 let busy = false;
 
-/* ---- ตัวแปรสำหรับระบบบันทึกเร็ว ---- */
 const txStore = {};            
 let opQueue = Promise.resolve(), pendingOps = 0;
 function clone(a) { return JSON.parse(JSON.stringify(a || [])); }
@@ -363,7 +377,7 @@ function onStudentChange(){
     return;
   }
   currentTabName=tab;
-  shownMax=3; // เมื่อเปลี่ยนผู้ฝาก ให้เริ่มแสดง 3 รายการ
+  shownMax=3; 
   txCache=clone(txStore[tab]);                    
   $('txSection').classList.remove('hidden');
   $('txTitle').textContent='รายการเดินบัญชี: '+tab;
@@ -410,7 +424,7 @@ async function loadTransactions(silent){
     const rows=data.data||[];
     const changed=JSON.stringify(rows)!==JSON.stringify(txStore[tabName]);
     txStore[tabName]=rows;
-    $('liveStamp').textContent='v7 · อัปเดตล่าสุด '+new Date().toLocaleTimeString('th-TH');
+    $('liveStamp').textContent='v7 · อัปเดต '+new Date().toLocaleTimeString('th-TH');
     if(changed){txCache=clone(rows);renderTransactions();}   
   }catch(e){
     if(!silent&&tabName===currentTabName){
@@ -440,7 +454,6 @@ function renderTransactions(){
     return;
   }
   const mob=isMobile();
-  // ถ้าเป็นมือถือ ให้ตัดเอาเฉพาะ 3 รายการล่าสุด
   const list=mob?txCache.slice(-shownMax):txCache;
   
   const studentName = getCurrentStudentName(); 
@@ -463,17 +476,27 @@ function renderTransactions(){
     tbody.appendChild(tr);
   });
   
-  $('txHint').textContent=mob
-    ? 'แสดง '+list.length+' รายการล่าสุด (ทั้งหมด '+txCache.length+' รายการ)'
-    : (txCache.length>visRows()
+  // จัดการข้อความแจ้งเตือนและปุ่มโหลดรายการเพิ่ม
+  if (mob) {
+    if (txCache.length > list.length) {
+      $('txHint').innerHTML = 'แสดง ' + list.length + ' รายการล่าสุด (ทั้งหมด ' + txCache.length + ' รายการ) <br>' +
+        '<button class="btn-gray btn-sm" style="margin-top:5px; padding:4px 10px" onclick="showMore()">⬇️ ดูรายการก่อนหน้า</button>';
+    } else {
+      $('txHint').textContent = 'แสดงทั้งหมด ' + list.length + ' รายการ';
+    }
+  } else {
+    $('txHint').textContent = txCache.length>visRows() 
         ? 'แสดง '+visRows()+' รายการล่าสุด (ทั้งหมด '+txCache.length+' รายการ) · เลื่อนขึ้นเพื่อดูรายการก่อนหน้า'
-        : 'ทั้งหมด '+txCache.length+' รายการ');
+        : 'ทั้งหมด '+txCache.length+' รายการ';
+  }
+  
   fitTable();
 }
 
 function fitScale(){
   const wrap=$('tableWrap'),tbl=wrap.querySelector('table');
   if(!wrap.offsetParent)return;
+  if(isMobile()) return; // มือถือใช้ CSS table-layout fixed แทน
   tbl.style.fontSize='16px';tbl.style.width='auto';
   const nat=tbl.offsetWidth,avail=wrap.clientWidth;
   tbl.style.width='';
@@ -486,7 +509,6 @@ function fitTable(){
   const wrap=$('tableWrap');
   const rows=$('txBody').rows;
   wrap.style.maxHeight='';
-  // ถ้าเป็นมือถือ ไม่ต้องจำกัดความสูง ให้แสดง 3 แถวตามที่ render ไปแล้ว
   if(isMobile())return;                 
   const n=visRows();
   if(rows.length<=n||!wrap.offsetParent)return;
