@@ -56,16 +56,20 @@
   input,select{min-width:0;max-width:100%}
   .form-group>div,.pick-row>div{min-width:0}
   
-  /* --- ปรับแต่งหน้าจอมือถือให้กระชับและไม่ตกขอบ --- */
+  /* --- ปรับแต่งหน้าจอมือถือให้กระชับและไม่ตกขอบ + ล็อคหน้าจอ --- */
   @media (max-width:700px){
-    body{overflow-x:hidden}
-    .container{padding:4px}
-    .card{padding:8px;border-radius:8px;margin-bottom:8px}
-    .login-box{margin:40px auto}
+    html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+    body{position:fixed;inset:0;width:100%;overflow-x:hidden}
+    .container{max-width:none;height:100%;display:flex;flex-direction:column;padding:4px;overflow:hidden}
+    .login-box{margin:auto;max-height:100%;overflow-y:auto}
+    #adminView{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    .header{flex-wrap:wrap;gap:6px;margin-bottom:8px;flex-shrink:0}
+    .card{flex-shrink:0;padding:8px;border-radius:8px;margin-bottom:8px}
+    #txSection{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0}
+    #txSection>div:first-child{flex-shrink:0}
     h1{font-size:1rem;margin-bottom:6px}
     h2{font-size:0.9rem;margin-bottom:6px}
     h3{font-size:0.9rem;margin-bottom:4px}
-    .header{flex-wrap:wrap;gap:6px;margin-bottom:8px}
     
     input,select,textarea{font-size:14px;min-height:32px;padding:4px 8px;margin-bottom:4px}
     input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
@@ -74,26 +78,26 @@
     .pick-row{grid-template-columns:1fr;gap:4px}
     .pick-row button{width:100%;margin-bottom:0!important}
     
-    .form-box{padding:8px;margin-bottom:8px}
+    .form-box{padding:8px;margin-bottom:8px;flex-shrink:0}
     .form-group{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:4px;margin-bottom:4px}
     .form-group>div:nth-child(1),.form-group>div:nth-child(5),.form-group>div:nth-child(6){grid-column:1/-1}
     label.lbl{font-size:.7rem;margin-bottom:2px}
     #saveBtn{flex:1;width:100%;margin-top:2px}
     
-    /* จัดการตารางบนมือถือ */
-    .table-wrap{overflow-x:hidden;max-height:none !important;border:none}
+    /* ตาราง: ให้พื้นที่เหลือและ scroll ได้ */
+    .table-wrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;max-height:none !important;border:none}
     table{table-layout:fixed;width:100%;font-size:11px}
     th,td{padding:4px 2px;white-space:normal;text-align:center;word-break:break-word}
     
     /* กำหนดสัดส่วนคอลัมน์ให้พอดีจอ */
-    th:nth-child(1),td:nth-child(1){width:13%} /* วันที่ */
-    th:nth-child(2),td:nth-child(2){width:11%} /* ยอดยกมา */
-    th:nth-child(3),td:nth-child(3){width:9%}  /* ฝาก */
-    th:nth-child(4),td:nth-child(4){width:9%}  /* ถอน */
-    th:nth-child(5),td:nth-child(5){width:9%}  /* โอน */
-    th:nth-child(6),td:nth-child(6){width:13%} /* คงเหลือ */
-    th:nth-child(7),td:nth-child(7){width:16%} /* ผู้ฝาก */
-    th:nth-child(8),td:nth-child(8){width:20%} /* จัดการ */
+    th:nth-child(1),td:nth-child(1){width:13%}
+    th:nth-child(2),td:nth-child(2){width:11%}
+    th:nth-child(3),td:nth-child(3){width:9%}
+    th:nth-child(4),td:nth-child(4){width:9%}
+    th:nth-child(5),td:nth-child(5){width:9%}
+    th:nth-child(6),td:nth-child(6){width:13%}
+    th:nth-child(7),td:nth-child(7){width:16%}
+    th:nth-child(8),td:nth-child(8){width:20%}
     
     .acts{justify-content:center;gap:2px}
     .btn-sm{padding:2px 4px;font-size:11px}
@@ -102,6 +106,7 @@
     .btn-sm .t{display:none}
     .btn-sm .i{display:inline}
     
+    #txHint{flex-shrink:0;font-size:0.75rem;margin-bottom:4px}
     .hint{font-size:0.75rem;margin-bottom:4px}
   }
 </style>
@@ -208,8 +213,6 @@
 const MASTER_API = 'https://script.google.com/macros/s/AKfycbwUEz0s2i9SQQ6hWVUpg0mIr8Oq-4ckJxhYR_vuy5sVwG6tyBMiMsQhu2ki03F3ceF3/exec';
 function isMobile(){return window.matchMedia('(max-width:700px)').matches;}
 function visRows(){return 3;} // แสดง 3 รายการล่าสุด
-let shownMax=3;
-function showMore(){shownMax+=15;renderTransactions();}
 const UNASSIGNED = '__unassigned__';
 
 let adminPassword = '';
@@ -377,7 +380,6 @@ function onStudentChange(){
     return;
   }
   currentTabName=tab;
-  shownMax=3; 
   txCache=clone(txStore[tab]);                    
   $('txSection').classList.remove('hidden');
   $('txTitle').textContent='รายการเดินบัญชี: '+tab;
@@ -446,6 +448,9 @@ function getCurrentStudentName() {
 
 function renderTransactions(){
   const tbody=$('txBody');
+  const wrap=$('tableWrap');
+  // จำว่าผู้ใช้อยู่ล่างสุดหรือไม่ (เพื่อไม่ให้เด้งขึ้นบนเมื่อมีข้อมูลใหม่)
+  const atBottom = !wrap.offsetParent || (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 40);
   tbody.innerHTML='';
   if(!txCache.length){
     tbody.innerHTML='<tr><td class="empty" colspan="8" style="text-align:center;padding:20px">ยังไม่มีรายการ</td></tr>';
@@ -454,7 +459,8 @@ function renderTransactions(){
     return;
   }
   const mob=isMobile();
-  const list=mob?txCache.slice(-shownMax):txCache;
+  // แสดงทั้งหมด แล้วให้ scroll ดูย้อนหลัง (ทั้ง desktop และ mobile)
+  const list=txCache;
   
   const studentName = getCurrentStudentName(); 
 
@@ -476,14 +482,9 @@ function renderTransactions(){
     tbody.appendChild(tr);
   });
   
-  // จัดการข้อความแจ้งเตือนและปุ่มโหลดรายการเพิ่ม
+  // ข้อความแจ้งเตือน
   if (mob) {
-    if (txCache.length > list.length) {
-      $('txHint').innerHTML = 'แสดง ' + list.length + ' รายการล่าสุด (ทั้งหมด ' + txCache.length + ' รายการ) <br>' +
-        '<button class="btn-gray btn-sm" style="margin-top:5px; padding:4px 10px" onclick="showMore()">⬇️ ดูรายการก่อนหน้า</button>';
-    } else {
-      $('txHint').textContent = 'แสดงทั้งหมด ' + list.length + ' รายการ';
-    }
+    $('txHint').textContent = 'แสดงทั้งหมด '+txCache.length+' รายการ · เลื่อนขึ้นเพื่อดูรายการก่อนหน้า';
   } else {
     $('txHint').textContent = txCache.length>visRows() 
         ? 'แสดง '+visRows()+' รายการล่าสุด (ทั้งหมด '+txCache.length+' รายการ) · เลื่อนขึ้นเพื่อดูรายการก่อนหน้า'
@@ -491,6 +492,14 @@ function renderTransactions(){
   }
   
   fitTable();
+
+  // เลื่อนไปล่างสุดอัตโนมัติ (แสดง 3 รายการล่าสุดเป็นค่าเริ่มต้น)
+  if (atBottom) {
+    requestAnimationFrame(function(){
+      const w=$('tableWrap');
+      w.scrollTop = w.scrollHeight;
+    });
+  }
 }
 
 function fitScale(){
