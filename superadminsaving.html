@@ -40,6 +40,7 @@
   table .btn-sm{padding:.3em .6em;font-size:1em;min-height:0;line-height:1.3}
   .pick-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
   .form-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .form-group.money-group{grid-template-columns:1fr 1fr 1fr;}
   .form-group.full{grid-template-columns:1fr}
   label.lbl{display:block;font-size:0.8rem;color:#64748b;margin-bottom:4px;text-align:left}
   .form-box{background:#f8fafc;padding:16px;border-radius:8px;margin-bottom:16px;border:1px solid #e2e8f0}
@@ -54,12 +55,12 @@
   input,select{min-width:0;max-width:100%}
   .form-group>div,.pick-row>div{min-width:0}
   
-  /* --- ปรับแต่งหน้าจอมือถือให้ล็อคหน้าจอและ Scroll เฉพาะตาราง --- */
+  /* --- ปรับแต่งหน้าจอมือถือ --- */
   @media (max-width:700px){
     html, body {
       height: 100%;
       height: 100dvh;
-      overflow: hidden; /* ล็อคไม่ให้หน้าจอหลักเลื่อน */
+      overflow: hidden;
       position: fixed;
       inset: 0;
       width: 100%;
@@ -122,19 +123,18 @@
     
     .pick-row{grid-template-columns:1fr;gap:4px}
     
-    .form-group{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:4px;margin-bottom:4px}
-    .form-group>div:nth-child(1),.form-group>div:nth-child(4){grid-column:1/-1} /* วันที่ และ ผู้รับฝาก เต็มแถว */
+    .form-group{grid-template-columns:1fr;gap:4px;margin-bottom:4px}
+    .form-group.money-group{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
     label.lbl{font-size:.7rem;margin-bottom:2px}
     #saveBtn{flex:1;width:100%;margin-top:2px}
     
-    /* ตาราง: ให้พื้นที่เหลือและ scroll ได้ */
+    /* ตาราง: ให้ scroll ได้ และกำหนดความสูงแบบพอดี 3 แถว */
     .table-wrap{
-      flex: 1;
-      min-height: 140px; /* การันตีว่าตารางมีพื้นที่แสดงผลเสมอ */
+      flex: 0 1 auto;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      max-height: none !important;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
       margin-top: 4px;
@@ -142,20 +142,19 @@
     table{table-layout:fixed;width:100%;font-size:11px}
     th,td{padding:4px 2px;white-space:normal;text-align:center;word-break:break-word}
     
-    /* กำหนดสัดส่วนคอลัมน์ให้พอดีจอ */
-    th:nth-child(1),td:nth-child(1){width:13%}
+    /* แก้ปัญหาวันที่ตกบรรทัด */
+    th:nth-child(1),td:nth-child(1){width:16%; white-space:nowrap; font-size:10px;}
     th:nth-child(2),td:nth-child(2){width:11%}
     th:nth-child(3),td:nth-child(3){width:9%}
     th:nth-child(4),td:nth-child(4){width:9%}
     th:nth-child(5),td:nth-child(5){width:9%}
-    th:nth-child(6),td:nth-child(6){width:13%}
-    th:nth-child(7),td:nth-child(7){width:16%}
+    th:nth-child(6),td:nth-child(6){width:11%}
+    th:nth-child(7),td:nth-child(7){width:15%}
     th:nth-child(8),td:nth-child(8){width:20%}
     
     .acts{justify-content:center;gap:2px}
     .btn-sm{padding:2px 4px;font-size:11px}
     
-    /* ซ่อนตัวหนังสือในปุ่ม เหลือแค่ไอคอน */
     .btn-sm .t{display:none}
     .btn-sm .i{display:inline}
   }
@@ -196,11 +195,15 @@
 
       <div id="formBox" class="form-box">
         <h3 id="formTitle">➕ เพิ่มรายการใหม่</h3>
+        
+        <!-- จัดกลุ่มใหม่: วันที่ 1 แถว, เงิน 3 แถวเรียงกัน -->
         <div class="form-group">
-          <div>
+          <div style="grid-column: 1/-1;">
             <label class="lbl" for="addDate">วันที่</label>
             <input type="date" id="addDate">
           </div>
+        </div>
+        <div class="form-group money-group">
           <div>
             <label class="lbl" for="addDeposit">ฝาก (บาท)</label>
             <input type="number" id="addDeposit" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
@@ -213,12 +216,9 @@
             <label class="lbl" for="addTransfer">โอนให้นักเรียน (บาท)</label>
             <input type="number" id="addTransfer" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
           </div>
-          <div>
-            <label class="lbl" for="addBy">ผู้รับฝาก (เปลี่ยนชื่อได้)</label>
-            <input type="text" id="addBy" placeholder="ผู้รับฝาก">
-          </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap; margin-top:4px;">
           <button id="saveBtn" class="btn-green" onclick="saveTransaction()">บันทึกรายการ</button>
           <button id="cancelEditBtn" class="btn-gray hidden" onclick="resetForm()">ยกเลิกการแก้ไข</button>
         </div>
@@ -519,7 +519,6 @@ function renderTransactions(){
   fitTable();
   
   if (mob && (!wrap.dataset.scrolled || wasAtBottom)) {
-    // เลื่อนตารางลงล่างสุดเพื่อแสดงรายการล่าสุด 3 รายการ
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
         wrap.scrollTop = wrap.scrollHeight;
@@ -540,12 +539,31 @@ function fitScale(){
   tbl.style.fontSize=(size>=14.4)?'':Math.max(size,6).toFixed(2)+'px';
 }
 
+function fitMobileTable(){
+  const wrap=$('tableWrap');
+  const rows=$('txBody').rows;
+  if(!isMobile() || rows.length===0) return;
+  
+  const thead = wrap.querySelector('thead');
+  const rowHeight = rows[0].offsetHeight;
+  const headerHeight = thead ? thead.offsetHeight : 35;
+  
+  // คำนวณความสูงให้พอดี 3 แถว + หัวตาราง + เส้นขอบอีกนิดหน่อย
+  const h = headerHeight + (rowHeight * 3) + 2;
+  wrap.style.maxHeight = h + 'px';
+}
+
 function fitTable(){
   fitScale();
   const wrap=$('tableWrap');
   const rows=$('txBody').rows;
+  
+  if(isMobile()) {
+    fitMobileTable();
+    return;
+  }
+  
   wrap.style.maxHeight='';
-  if(isMobile())return;                 
   const n=visRows();
   if(rows.length<=n||!wrap.offsetParent)return;
   const first=rows[rows.length-n],last=rows[rows.length-1];
@@ -573,7 +591,6 @@ function resetForm(keepStatus){
   $('addDeposit').value='';
   $('addWithdraw').value='';
   $('addTransfer').value='';
-  $('addBy').value=defaultBy();
   $('formTitle').textContent='➕ เพิ่มรายการใหม่';
   $('saveBtn').textContent='บันทึกรายการ';
   $('cancelEditBtn').classList.add('hidden');
@@ -589,7 +606,6 @@ function editTx(rowIndex){
   $('addDeposit').value=tx.deposit||'';
   $('addWithdraw').value=tx.withdraw||'';
   $('addTransfer').value=tx.transfer||'';
-  $('addBy').value=tx.by||'';
   $('formTitle').textContent='✏️ แก้ไขรายการวันที่ '+tx.date;
   $('saveBtn').textContent='บันทึกการแก้ไข';
   $('cancelEditBtn').classList.remove('hidden');
@@ -684,7 +700,7 @@ function saveTransaction(){
   if(!deposit&&!withdraw&&!transfer)return alert('กรุณากรอกยอดเงินอย่างน้อย 1 ช่อง');
   if(deposit<0||withdraw<0||transfer<0)return alert('ยอดเงินต้องไม่ติดลบ');
 
-  const tab=currentTabName,by=$('addBy').value.trim(),note='';
+  const tab=currentTabName, by=defaultBy(), note=''; // ใช้ชื่อผู้รับฝากจาก Select ด้านบน
   const old=isEdit?txCache.find(function(t){return t.rowIndex===editingRow;}):null;
   const params={action:isEdit?'updateTransaction':'addTransaction',tabName:tab,date:date,
                 deposit:deposit,withdraw:withdraw,transfer:transfer,by:by,note:note};
