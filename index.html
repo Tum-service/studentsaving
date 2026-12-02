@@ -45,7 +45,7 @@
   th{
     padding:10px 8px;
     text-align:left;
-    font-weight:600;
+    font-weight:700; /* ปรับหัวตารางให้หนาขึ้น */
     white-space:nowrap;
     font-size:.85rem;
     position:sticky;
@@ -53,11 +53,19 @@
     background:#4a3f8f;
     z-index:10;
   }
-  td{padding:8px;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+  /* เพิ่มความหนาของตัวอักษรในเซลล์ข้อมูล */
+  td{padding:8px;border-bottom:1px solid #f0f0f0;white-space:nowrap; font-weight:600;}
   tbody tr:nth-child(even) td{background:#fafafa}
   tbody tr:hover td{background:#eef2ff}
-  .num{text-align:right;font-family:'Courier New',monospace}
-  .balance{font-weight:600;color:#059669}
+  
+  /* ปรับตัวเลขให้หนาและจัดเรียงตรงกัน */
+  .num{
+    text-align:right;
+    font-family:'Sarabun',sans-serif; 
+    font-weight:700; 
+    font-variant-numeric: tabular-nums; /* ทำให้ตัวเลขกว้างเท่ากันเสมอ */
+  }
+  .balance{font-weight:700;color:#059669}
   
   .loading{text-align:center;padding:40px;color:#666}
   .spinner{display:inline-block;width:32px;height:32px;border:3px solid #e5e7eb;border-top-color:#667eea;border-radius:50%;animation:spin .8s linear infinite}
@@ -76,7 +84,7 @@
     
     /* ปรับตารางให้พอดีหน้าจอ */
     table { 
-      font-size: 0.7rem; 
+      font-size: 0.75rem; /* ปรับขนาดใหญ่ขึ้นเล็กน้อยเพื่อให้อ่านง่าย */
       table-layout: fixed; 
       width: 100%;
     }
@@ -95,7 +103,7 @@
       text-align: center;
       vertical-align: middle;
       padding: 6px 2px;
-      font-size: 0.65rem;
+      font-size: 0.7rem;
       line-height: 1.2;
     }
     
@@ -104,7 +112,7 @@
       padding: 8px 2px;
       text-align: center; 
       vertical-align: middle;
-      font-size: 0.7rem;
+      font-size: 0.75rem;
     }
     
     /* ตัวเลขและเครื่องหมาย - จัดกึ่งกลาง ไม่ตกบรรทัด */
