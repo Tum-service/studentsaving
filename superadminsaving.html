@@ -138,8 +138,21 @@
   .star { animation: sparkle 1.5s ease-in-out infinite; }
   .star:nth-child(2) { animation-delay: 0.5s; }
   .star:nth-child(3) { animation-delay: 1s; }
+
+  /* --- เพิ่มส่วนนี้เพื่อแก้ไขหน้าจอคอมพิวเตอร์ไม่ให้หมูโดนตัด --- */
+  @media (min-width: 701px) {
+    #cuteArt {
+      min-height: 180px; /* ให้พื้นที่ด้านล่างสูงพอสำหรับหมูทั้งตัว */
+      overflow: visible; /* ไม่ตัดขอบ */
+      align-items: flex-end; /* ให้หมูอยู่ติดขอบล่างสวยๆ */
+      padding-bottom: 10px;
+    }
+    .piggy-svg {
+      height: 150px; /* ล็อคความสูงหมูในคอม */
+    }
+  }
   
-  /* --- ปรับแต่งหน้าจอมือถือ --- */
+  /* --- ปรับแต่งหน้าจอมือถือ (ไม่แก้ไข) --- */
   @media (max-width:700px){
     html, body {
       height: 100%;
@@ -213,7 +226,7 @@
     #saveBtn{flex:1;width:100%;margin-top:2px}
     
     .table-wrap{
-      flex: 0 0 auto; /* ให้ความสูงตามที่ JS กำหนดแบบเป๊ะๆ */
+      flex: 0 0 auto;
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
